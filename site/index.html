@@ -13,15 +13,55 @@
     <div class="wrap">
       <h1>Ferdinand Espiritu</h1>
       <p class="title">Full-stack .NET developer · C#, SQL Server, Angular · secure and accessible applications</p>
-      <p class="contact">Huntington Beach, CA · <a href="LINKEDIN_URL">LinkedIn</a> · <a href="https://github.com/GITHUB_USER/fespiritu-portfolio">Code on GitHub</a></p>
+      <p class="contact">Huntington Beach, CA · <a href="https://www.linkedin.com/in/ferdinandoespiritu/">LinkedIn</a> · <a href="https://github.com/fespiritu/fespiritu-portfolio">Code on GitHub</a></p>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
     <div class="wrap">
+      <section aria-labelledby="track-heading" class="chooser">
+        <h2 id="track-heading">Demo for</h2>
+        <form id="track-form">
+          <fieldset>
+            <legend>Choose the work you want to see first</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="track" value="sql" />
+                <span><strong>SQL Server and accessibility</strong><br />SSRS reports, SSIS loads, stored procedures, WCAG 2.1 AA</span></label>
+              <label class="choice"><input type="radio" name="track" value="appsec" />
+                <span><strong>Application security triage</strong><br />Scanner findings, risk scoring, OWASP / CWE, remediation tracking</span></label>
+              <label class="choice"><input type="radio" name="track" value="all" checked />
+                <span><strong>Everything</strong><br />All projects</span></label>
+            </div>
+          </fieldset>
+        </form>
+        <p id="track-status" class="track-status" role="status" aria-live="polite"></p>
+      </section>
+
       <section aria-labelledby="projects">
         <h2 id="projects">Projects</h2>
-        <article class="card">
+
+        <article class="card" data-track="sql">
+          <h3>CaseTrack: benefits case tracker</h3>
+          <p>
+            A public-sector case tracker on SQL Server: stored procedures with dynamic data masking and least-privilege
+            execution, a SQL Server Reporting Services aging report, an SSIS import with row-level validation, versioned
+            database migrations, and an Angular front end built and tested to WCAG 2.1 AA.
+          </p>
+          <p class="tech">SQL Server 2025 · T-SQL · SSRS · SSIS · ASP.NET Core 10 + Dapper · DbUp migrations · Angular 21 · Playwright + axe</p>
+          <h4>Start here</h4>
+          <ul class="start">
+            <li><a href="https://github.com/fespiritu/fespiritu-portfolio/tree/main/projects/casetrack/reporting/ssrs">SSRS report</a>: case aging and timeliness, from the same stored procedure as the web page</li>
+            <li><a href="https://github.com/fespiritu/fespiritu-portfolio/tree/main/projects/casetrack/etl/ssis">SSIS package</a>: CSV to staging, then validate and merge; bad rows rejected with a reason</li>
+            <li><a href="https://github.com/fespiritu/fespiritu-portfolio/tree/main/projects/casetrack/database/migrations">Database migrations</a>: schema, masking, roles, 200,000 synthetic applications, procedures</li>
+          </ul>
+          <ul class="links">
+            <li><a class="btn" href="casetrack/">Open the live demo<span class="visually-hidden">: CaseTrack</span></a></li>
+            <li><a href="https://github.com/fespiritu/fespiritu-portfolio/blob/main/projects/casetrack/README.md">How it works</a></li>
+            <li><a href="https://github.com/fespiritu/fespiritu-portfolio/tree/main/projects/casetrack">Code<span class="visually-hidden">: CaseTrack</span></a></li>
+          </ul>
+        </article>
+
+        <article class="card" data-track="appsec">
           <h3>AppSec Triage Dashboard</h3>
           <p>
             Vulnerability triage for application security teams: SARIF import from any scanner, de-duplication,
@@ -29,25 +69,23 @@
             by rescan. Includes real scans of this repository, with what the scanners caught and what they missed.
           </p>
           <p class="tech">ASP.NET Core 10 · CQRS (MediatR) · EF Core + Dapper · SQL Server · Angular 21 · Playwright + axe</p>
+          <h4>Start here</h4>
+          <ul class="start">
+            <li><a href="https://github.com/fespiritu/fespiritu-portfolio/blob/main/projects/appsec-dashboard/docs/RISK-MODEL.md">Risk model</a>: why severity is not priority, and the severity floor</li>
+            <li><a href="https://github.com/fespiritu/fespiritu-portfolio/blob/main/projects/appsec-dashboard/docs/CASE-STUDY.md">Case study</a>: real scans of this repository, true and false positives</li>
+            <li><a href="https://github.com/fespiritu/fespiritu-portfolio/blob/main/projects/appsec-dashboard/docs/TRIAGE-PLAYBOOK.md">Triage playbook</a>: validating, prioritizing and closing a finding</li>
+          </ul>
           <ul class="links">
             <li><a class="btn" href="appsec/">Open the live demo<span class="visually-hidden">: AppSec Triage Dashboard</span></a></li>
-            <li><a href="https://github.com/GITHUB_USER/fespiritu-portfolio/blob/main/projects/appsec-dashboard/docs/CASE-STUDY.md">Case study</a></li>
-            <li><a href="https://github.com/GITHUB_USER/fespiritu-portfolio/tree/main/projects/appsec-dashboard">Code</a></li>
+            <li><a href="https://github.com/fespiritu/fespiritu-portfolio/tree/main/projects/appsec-dashboard">Code<span class="visually-hidden">: AppSec Triage Dashboard</span></a></li>
           </ul>
-        </article>
-        <article class="card upcoming">
-          <h3>CaseTrack <span class="tag">in progress</span></h3>
-          <p>
-            A public-sector case tracker: SQL Server tuning and stored procedures, SSRS reports, SSIS loads,
-            Angular and React clients, and Section 508 / WCAG 2.1 AA documentation.
-          </p>
         </article>
       </section>
 
       <section aria-labelledby="skills">
         <h2 id="skills">Skills</h2>
         <p>
-          The <a href="https://github.com/GITHUB_USER/fespiritu-portfolio/blob/main/skills-matrix.md">skills matrix</a>
+          The <a href="https://github.com/fespiritu/fespiritu-portfolio/blob/main/skills-matrix.md">skills matrix</a>
           links each skill to the code that demonstrates it.
         </p>
       </section>
@@ -57,5 +95,6 @@
   <footer>
     <div class="wrap"><p>All demo data is synthetic. © 2026 Ferdinand Espiritu.</p></div>
   </footer>
+  <script src="track.js"></script>
 </body>
 </html>

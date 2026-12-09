@@ -1,0 +1,33 @@
+<a class="skip-link" href="#main" (click)="skipToMain($event)">Skip to main content</a>
+
+@if (config.demo) {
+  <p class="demo-banner" role="note">
+    <strong>Demo data.</strong> Synthetic records answered in your browser; the full stack (SQL Server, SSIS, SSRS) runs locally.
+    Changes reset when you reload.
+  </p>
+}
+
+<header class="site-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">▣</span>
+    <span>CaseTrack</span>
+  </div>
+  <nav aria-label="Main">
+    <ul>
+      <li><a routerLink="/applications" routerLinkActive="active" ariaCurrentWhenActive="page">Applications</a></li>
+      <li><a routerLink="/reports/case-aging" routerLinkActive="active" ariaCurrentWhenActive="page">Case aging report</a></li>
+      <li><a routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page">About this demo</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" #main tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <p>
+    Portfolio project by Ferdinand Espiritu · SQL Server (stored procedures, Dynamic Data Masking), SSIS, SSRS, ASP.NET Core with Dapper, Angular.
+    All people and cases are synthetic.
+  </p>
+</footer>

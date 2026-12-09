@@ -4,7 +4,7 @@ A vulnerability triage workbench for application security teams. It takes findin
 scanner (as SARIF), removes duplicates, separates **severity** from **priority**, walks each finding
 through an audited triage workflow, and verifies fixes by rescanning.
 
-**[Live demo](https://GITHUB_USER.github.io/fespiritu-portfolio/appsec/)**: runs entirely in the browser on data exported from the real stack.
+**[Live demo](https://fespiritu.github.io/fespiritu-portfolio/appsec/)**: runs entirely in the browser on data exported from the real stack.
 The full stack (API + SQL Server) runs locally; see [Run it](#run-it).
 
 ![Dashboard](docs/media/dashboard.png)

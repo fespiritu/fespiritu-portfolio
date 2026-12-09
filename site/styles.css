@@ -37,6 +37,20 @@ main:focus { outline: none; }
 .btn { display: inline-block; background: var(--link); color: #fff; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; font-weight: 600; }
 .btn:hover { background: #084887; }
 .tag { font-size: 0.8rem; font-weight: 600; color: var(--muted); border: 1px solid var(--card-border); border-radius: 999px; padding: 0.1rem 0.6rem; vertical-align: middle; }
+.card h4 { margin: 1rem 0 0.25rem; font-size: 1rem; }
+.start { margin: 0; padding-left: 1.25rem; }
+.start li { margin: 0.25rem 0; }
+
+.chooser fieldset { border: 0; margin: 0; padding: 0; }
+.chooser legend { padding: 0; margin-bottom: 0.5rem; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem; }
+.choice { display: flex; gap: 0.6rem; align-items: flex-start; border: 2px solid var(--card-border); border-radius: 8px; padding: 0.75rem 1rem; cursor: pointer; line-height: 1.4; }
+/* Border #4a5360 is 7.8:1 on white, so the selected state does not rely on a faint color change. */
+.choice:has(input:checked) { border-color: var(--muted); background: #eef4fb; }
+.choice input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; flex: none; }
+.choice input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.track-status { min-height: 1.6em; color: var(--muted); margin: 0.5rem 0 0; }
+
 footer { border-top: 1px solid var(--card-border); color: var(--muted); font-size: 0.9rem; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

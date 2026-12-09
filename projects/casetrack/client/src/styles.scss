@@ -1,0 +1,164 @@
+// Design tokens. Contrast ratios measured on the background each pair is used on
+// (WCAG 2.1 AA 1.4.3 needs 4.5:1 for text; 1.4.11 needs 3:1 for input borders and the focus ring).
+// Color is never the only signal: status badges and "Overdue" always carry a text label.
+:root {
+  --c-bg: #ffffff;
+  --c-surface: #f5f7fa;
+  --c-text: #1b1f24;        // 16.56:1 on #fff, 15.43:1 on surface
+  --c-muted: #4a5361;       // 7.77:1 on #fff, 7.24:1 on surface
+  --c-border: #767f8c;      // 4.05:1 on #fff (non-text, needs 3:1)
+  --c-line: #d5dae1;        // decorative row separators only
+  --c-primary: #0b5cad;     // 6.67:1 on #fff, 6.21:1 on surface, 5.84:1 on the error background
+  --c-primary-dark: #08457f;
+  --c-focus: #0b5cad;       // focus ring, 6.67:1 against #fff
+  --c-danger: #a4161a;      // 7.75:1 on #fff, 6.79:1 on #fdecec
+  --c-success: #1e6b34;     // 6.55:1 on #fff, 5.69:1 on #e6f2ea
+  --c-warn-bg: #fff4d6;
+  --c-warn-text: #5c4300;   // 8.49:1 on --c-warn-bg
+
+  // Status badges (text always shown): fg on bg
+  --st-open-bg: #e3eefb;    --st-open-fg: #1d4a7a;      // 7.73:1
+  --st-pending-bg: #fbe7a1; --st-pending-fg: #5c4300;   // 7.55:1
+  --st-approved-bg: #e6f2ea; --st-approved-fg: #1e6b34; // 5.69:1
+  --st-denied-bg: #fdecec;  --st-denied-fg: #a4161a;    // 6.79:1
+  --st-closed-bg: #eceff3;  --st-closed-fg: #3d4450;    // 8.50:1
+
+  --radius: 6px;
+  --space: 1rem;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--c-text);
+  background: var(--c-bg);
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5rem; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.3rem; margin-top: 1.5rem; }
+h3 { font-size: 1.1rem; }
+
+a { color: var(--c-primary); }
+a:hover { color: var(--c-primary-dark); }
+
+code, .mono { font-family: var(--mono); font-size: 0.92em; }
+
+// One focus style everywhere, visible on every light background we use (2.4.7).
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+h1:focus { outline: none; } // focused by script after navigation, not an interactive control
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.lede { color: var(--c-muted); max-width: 75ch; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--c-primary);
+  border-radius: var(--radius);
+  background: var(--c-primary);
+  color: #fff;                 // 6.67:1 on --c-primary
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { background: var(--c-primary-dark); border-color: var(--c-primary-dark); color: #fff; }
+.btn-secondary { background: #fff; color: var(--c-primary); }
+.btn-secondary:hover { background: var(--c-surface); color: var(--c-primary-dark); }
+.btn:disabled { cursor: not-allowed; background: var(--c-surface); color: var(--c-muted); border-color: var(--c-border); }
+
+label, legend { font-weight: 600; display: block; margin-bottom: 0.25rem; }
+.hint { color: var(--c-muted); font-size: 0.9rem; margin: 0.15rem 0 0.35rem; }
+
+input[type='text'], input[type='search'], input[type='date'], select, textarea {
+  font: inherit;
+  color: var(--c-text);
+  background: #fff;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.6rem;
+  min-height: 44px;
+  width: 100%;
+}
+textarea { min-height: 6rem; resize: vertical; }
+[aria-invalid='true'] { border: 2px solid var(--c-danger); }
+.field-error { color: var(--c-danger); font-weight: 600; margin: 0.25rem 0; }
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid currentColor;
+}
+.st-Submitted, .st-InReview { background: var(--st-open-bg); color: var(--st-open-fg); }
+.st-PendingDocuments { background: var(--st-pending-bg); color: var(--st-pending-fg); }
+.st-Approved { background: var(--st-approved-bg); color: var(--st-approved-fg); }
+.st-Denied { background: var(--st-denied-bg); color: var(--st-denied-fg); }
+.st-Withdrawn { background: var(--st-closed-bg); color: var(--st-closed-fg); }
+
+// "Overdue" is written out; the color and icon only reinforce it.
+.overdue { color: var(--c-danger); font-weight: 700; white-space: nowrap; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  padding: var(--space);
+}
+
+.alert { padding: 0.75rem 1rem; border-radius: var(--radius); margin: 0.75rem 0; border-left: 6px solid; }
+.alert-error { background: #fdecec; color: #6e0f12; border-color: var(--c-danger); }    // 10.57:1
+.alert-success { background: #e6f2ea; color: #14451f; border-color: var(--c-success); } // 9.60:1
+.alert-info { background: var(--c-warn-bg); color: var(--c-warn-text); border-color: #8a6500; }
+
+// Error summary (GOV.UK pattern): heading, then one link per problem that moves focus to the field.
+.error-summary {
+  border: 4px solid var(--c-danger);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+  background: #fff;
+}
+.error-summary:focus { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.error-summary h2, .error-summary h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.error-summary ul { margin: 0; padding-left: 1.25rem; }
+.error-summary a { color: var(--c-danger); font-weight: 600; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+table.data caption { text-align: left; font-weight: 700; padding: 0.5rem 0; }
+table.data th, table.data td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+table.data thead th { background: var(--c-surface); border-bottom: 2px solid var(--c-border); }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.data tfoot th, table.data tfoot td { border-top: 2px solid var(--c-border); font-weight: 700; background: var(--c-surface); }
+
+.table-wrap { overflow-x: auto; }
+.table-wrap:focus-visible { outline-offset: 4px; }
+
+.nowrap { white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

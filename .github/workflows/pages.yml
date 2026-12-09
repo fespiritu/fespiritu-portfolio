@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   dotnet:
-    name: .NET tests (domain, SARIF reader)
+    name: .NET tests and builds
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: projects/appsec-dashboard } }
     steps:
@@ -25,6 +25,8 @@ jobs:
       # API integration tests need SQL Server; they run locally (see the project README).
       - run: dotnet test tests/AppSec.Domain.Tests
       - run: dotnet test tests/AppSec.Application.Tests
+      # CaseTrack's integration tests need SQL Server with Windows authentication; CI checks that it builds.
+      - run: dotnet build ../casetrack/CaseTrack.slnx
 
   build:
     name: Build demo + Playwright/axe
@@ -36,7 +38,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: projects/appsec-dashboard/client/package-lock.json
+          cache-dependency-path: |
+            projects/appsec-dashboard/client/package-lock.json
+            projects/casetrack/client/package-lock.json
       - run: npm ci
       - run: npm run build:demo
       - run: npx playwright install --with-deps chromium
@@ -46,12 +50,24 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with: { name: playwright-report, path: projects/appsec-dashboard/client/e2e-report, retention-days: 14 }
+      - name: CaseTrack demo build and Playwright/axe
+        working-directory: projects/casetrack/client
+        env: { CI: 'true' }
+        run: |
+          npm ci
+          npm run build:demo
+          npm run e2e
+      - name: Keep the CaseTrack Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-report-casetrack, path: projects/casetrack/client/e2e-report, retention-days: 14 }
       - name: Assemble site
         working-directory: .
         run: |
-          mkdir -p _site/appsec
+          mkdir -p _site/appsec _site/casetrack
           cp -r site/. _site/
           cp -r projects/appsec-dashboard/client/dist/client/browser/. _site/appsec/
+          cp -r projects/casetrack/client/dist/client/browser/. _site/casetrack/
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
 
