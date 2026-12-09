@@ -7,12 +7,12 @@ namespace AppSec.Api.Tests;
 /// <summary>
 /// Runs the real API (all middleware, MediatR pipeline, EF Core, the Dapper stored proc) against a
 /// throwaway SQL Server database: migrated and seeded on start, dropped at the end.
-/// Server: APPSEC_TEST_SQL environment variable, default LocalDB.
+/// Server: APPSEC_TEST_SQL environment variable, default the local default instance (".").
 /// </summary>
 public sealed class AppSecApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private static readonly string SqlServer =
-        Environment.GetEnvironmentVariable("APPSEC_TEST_SQL") ?? @"(localdb)\MSSQLLocalDB";
+        Environment.GetEnvironmentVariable("APPSEC_TEST_SQL") ?? ".";
 
     public string DatabaseName { get; } = $"AppSec_Test_{Guid.NewGuid():N}"[..24];
 

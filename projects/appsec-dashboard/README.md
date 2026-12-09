@@ -69,18 +69,18 @@ client/                Angular 21 (standalone, signals, zoneless), WCAG 2.1 AA
 
 ## Run it
 
-Requirements: .NET 10 SDK, SQL Server (LocalDB, Developer or Express), Node 20+.
+Requirements: .NET 10 SDK, SQL Server (developed and tested on SQL Server 2025 Developer Edition, local default instance), Node 20+.
 
 ```powershell
 # API (creates the AppSecDashboard database, applies migrations and seeds it)
-$env:ConnectionStrings__AppSec = 'Server=(localdb)\MSSQLLocalDB;Database=AppSecDashboard;Trusted_Connection=True;TrustServerCertificate=True'
+$env:ConnectionStrings__AppSec = 'Server=.;Database=AppSecDashboard;Trusted_Connection=True;TrustServerCertificate=True'
 dotnet run --project src/AppSec.Api            # http://localhost:5112, OpenAPI at /openapi/v1.json
 
 # Web app
 cd client; npm ci; npm start                   # http://localhost:4200
 
 # Tests
-dotnet test                                    # set APPSEC_TEST_SQL to use a server other than LocalDB
+dotnet test                                    # uses the local default instance; set APPSEC_TEST_SQL for another server
 cd client; npm run build:demo; npm run e2e     # Playwright + axe against the static demo build
 
 # Rescan the repository (Semgrep, gitleaks, dotnet, npm) and refresh the demo data
