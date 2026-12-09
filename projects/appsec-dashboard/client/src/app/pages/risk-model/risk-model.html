@@ -1,0 +1,72 @@
+<h1>How priority is calculated</h1>
+<p class="lede">
+  <strong>Severity</strong> is how bad a weakness is in general: the scanner's CVSS base score.
+  <strong>Priority</strong> is how urgent it is <em>here</em>: severity plus the application's context.
+  Triage is the gap between the two.
+</p>
+
+@if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+
+@if (policy(); as p) {
+  <section aria-labelledby="formula-heading">
+    <h2 id="formula-heading">Formula</h2>
+    <p class="formula mono">
+      Priority = {{ p.risk.cvssWeight | percent }} × (CVSS ÷ 10 × 100)
+      + {{ p.risk.internetFacingPoints }} if internet facing
+      + {{ p.risk.sensitiveDataPoints }} if it handles sensitive data
+      + {{ p.risk.exploitAvailablePoints }} if a public exploit exists
+    </p>
+    <table class="data">
+      <caption>Priority bands (score 0 to 100)</caption>
+      <thead><tr><th scope="col">Priority</th><th scope="col">Score</th><th scope="col">Remediation SLA</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="badge level-Critical">Critical</span></th><td>{{ p.risk.criticalThreshold }} or more</td><td>{{ p.sla.criticalDays }} days</td></tr>
+        <tr><th scope="row"><span class="badge level-High">High</span></th><td>{{ p.risk.highThreshold }} to under {{ p.risk.criticalThreshold }}</td><td>{{ p.sla.highDays }} days</td></tr>
+        <tr><th scope="row"><span class="badge level-Medium">Medium</span></th><td>{{ p.risk.mediumThreshold }} to under {{ p.risk.highThreshold }}</td><td>{{ p.sla.mediumDays }} days</td></tr>
+        <tr><th scope="row"><span class="badge level-Low">Low</span></th><td>under {{ p.risk.mediumThreshold }}</td><td>{{ p.sla.lowDays }} days</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="floor-heading">
+    <h2 id="floor-heading">The severity floor</h2>
+    <p>
+      The formula alone has a blind spot. A CVSS 9.8 remote code execution on an internal application, with no sensitive data
+      and no known exploit, scores 0.4 × 98 = <strong>39.2: Low</strong>. That is too low for a critical bug that could become
+      reachable after one network change.
+    </p>
+    <p>
+      So a floor applies: CVSS {{ p.risk.severityFloorCvss | number: '1.1-1' }} or higher@if (p.risk.floorForKnownExploited) {, or a CVE listed in CISA's Known Exploited Vulnerabilities catalog,}
+      is never below <span class="badge level-{{ p.risk.floorLevel }}">{{ p.risk.floorLevel }}</span>.
+      Findings show "floor applied" when it changed the result.
+    </p>
+  </section>
+
+  <section aria-labelledby="examples-heading">
+    <h2 id="examples-heading">Worked examples</h2>
+    <table class="data">
+      <caption class="visually-hidden">Worked examples</caption>
+      <thead><tr><th scope="col">Finding</th><th scope="col">Context</th><th scope="col" class="num">Score</th><th scope="col">Priority</th></tr></thead>
+      <tbody>
+        <tr><td>XSS, CVSS 6.5 (Medium severity)</td><td>Internet facing, PII, public exploit</td><td class="num">26 + 30 + 20 + 10 = 86</td><td><span class="badge level-Critical">Critical</span></td></tr>
+        <tr><td>RCE, CVSS 9.8 (Critical severity)</td><td>Internal, no sensitive data, no exploit</td><td class="num">39.2</td><td><span class="badge level-High">High</span> (floor)</td></tr>
+        <tr><td>SQL injection, CVSS 9.1</td><td>Internal, sensitive data, exploit</td><td class="num">36.4 + 20 + 10 = 66.4</td><td><span class="badge level-High">High</span></td></tr>
+        <tr><td>Log injection, CVSS 4.3</td><td>Internet facing, no sensitive data</td><td class="num">17.2 + 30 = 47.2</td><td><span class="badge level-Medium">Medium</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="flow-heading">
+    <h2 id="flow-heading">Triage workflow</h2>
+    <ol class="flow">
+      <li><strong>New</strong>: reported by a scan, not yet reviewed.</li>
+      <li><strong>Validated</strong>: an analyst confirmed it is real, or <strong>False positive</strong> with a written justification another analyst can check.</li>
+      <li><strong>Assigned</strong>: handed to the owning team with a ticket and an SLA date.</li>
+      <li><strong>Remediation in progress</strong>: the team is fixing it.</li>
+      <li><strong>Closed</strong>: only with evidence: a rescan no longer reports it, or a recorded manual check.</li>
+    </ol>
+    <p>A closed finding that a later scan reports again is reopened automatically. A false positive can be reopened if the justification is challenged. Every move is kept in the audit history.</p>
+  </section>
+} @else if (!error()) {
+  <p role="status">Loading risk model…</p>
+}

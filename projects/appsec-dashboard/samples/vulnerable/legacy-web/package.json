@@ -1,0 +1,9 @@
+{
+  "name": "legacy-web-training-sample",
+  "private": true,
+  "description": "TRAINING SAMPLE: old versions with published advisories, so npm audit has real findings. Never installed or deployed.",
+  "dependencies": {
+    "lodash": "4.17.15",
+    "minimist": "1.2.5"
+  }
+}

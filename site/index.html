@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ferdinand Espiritu · .NET, SQL Server, Angular, accessibility</title>
+  <meta name="description" content="Portfolio of Ferdinand Espiritu: secure, accessible .NET, SQL Server and Angular applications, with live demos." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="hero">
+    <div class="wrap">
+      <h1>Ferdinand Espiritu</h1>
+      <p class="title">Full-stack .NET developer · C#, SQL Server, Angular · secure and accessible applications</p>
+      <p class="contact">Huntington Beach, CA · <a href="LINKEDIN_URL">LinkedIn</a> · <a href="https://github.com/GITHUB_USER/fespiritu-portfolio">Code on GitHub</a></p>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <section aria-labelledby="projects">
+        <h2 id="projects">Projects</h2>
+        <article class="card">
+          <h3>AppSec Triage Dashboard</h3>
+          <p>
+            Vulnerability triage for application security teams: SARIF import from any scanner, de-duplication,
+            contextual risk scoring with a severity floor, an audited triage workflow, tickets, and fixes verified
+            by rescan. Includes real scans of this repository, with what the scanners caught and what they missed.
+          </p>
+          <p class="tech">ASP.NET Core 10 · CQRS (MediatR) · EF Core + Dapper · SQL Server · Angular 21 · Playwright + axe</p>
+          <ul class="links">
+            <li><a class="btn" href="appsec/">Open the live demo<span class="visually-hidden">: AppSec Triage Dashboard</span></a></li>
+            <li><a href="https://github.com/GITHUB_USER/fespiritu-portfolio/blob/main/projects/appsec-dashboard/docs/CASE-STUDY.md">Case study</a></li>
+            <li><a href="https://github.com/GITHUB_USER/fespiritu-portfolio/tree/main/projects/appsec-dashboard">Code</a></li>
+          </ul>
+        </article>
+        <article class="card upcoming">
+          <h3>CaseTrack <span class="tag">in progress</span></h3>
+          <p>
+            A public-sector case tracker: SQL Server tuning and stored procedures, SSRS reports, SSIS loads,
+            Angular and React clients, and Section 508 / WCAG 2.1 AA documentation.
+          </p>
+        </article>
+      </section>
+
+      <section aria-labelledby="skills">
+        <h2 id="skills">Skills</h2>
+        <p>
+          The <a href="https://github.com/GITHUB_USER/fespiritu-portfolio/blob/main/skills-matrix.md">skills matrix</a>
+          links each skill to the code that demonstrates it.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap"><p>All demo data is synthetic. © 2026 Ferdinand Espiritu.</p></div>
+  </footer>
+</body>
+</html>

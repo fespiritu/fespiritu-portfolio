@@ -1,0 +1,32 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+test-results/
+e2e-report/
+playwright/.cache/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+.DS_Store
+
+# Never commit private source documents or secrets
+*.docx
+*.doc
+.env
+.env.*
+appsettings.*.local.json
+*.pfx
+*.key

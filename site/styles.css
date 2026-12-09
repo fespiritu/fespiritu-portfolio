@@ -1,0 +1,42 @@
+/* Contrast ratios measured against the background each color sits on (WCAG 2.1 AA: 4.5:1 text, 3:1 UI). */
+:root {
+  --bg: #ffffff;
+  --text: #1b1f24;      /* 16.6:1 on white */
+  --muted: #4a5360;     /* 7.8:1 on white */
+  --link: #0a58a8;      /* 7.1:1 on white */
+  --hero-bg: #13243d;
+  --hero-text: #ffffff; /* 15.6:1 on hero */
+  --hero-link: #b9d7ff; /* 10.6:1 on hero */
+  --card-border: #c9d1db;
+  --focus: #13243d;      /* 15.6:1 on white */
+  --focus-on-dark: #f0b400; /* 8.3:1 on hero */
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); }
+.wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+a { color: var(--link); }
+a:focus-visible, .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.skip-link { position: absolute; left: -999px; top: 0; padding: 0.5rem 1rem; background: var(--bg); color: var(--link); z-index: 10; }
+.skip-link:focus { left: 1rem; top: 1rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.hero { background: var(--hero-bg); color: var(--hero-text); padding: 3rem 0 2.5rem; }
+.hero h1 { margin: 0; font-size: 2.25rem; }
+.hero .title { font-size: 1.15rem; margin: 0.5rem 0; }
+.hero a { color: var(--hero-link); }
+.hero a:focus-visible { outline-color: var(--focus-on-dark); }
+
+main { padding: 2rem 0 3rem; }
+main:focus { outline: none; }
+.card { border: 1px solid var(--card-border); border-radius: 8px; padding: 1.25rem 1.5rem; margin: 1rem 0; }
+.card h3 { margin-top: 0; }
+.tech { color: var(--muted); font-size: 0.95rem; }
+.links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.btn { display: inline-block; background: var(--link); color: #fff; padding: 0.6rem 1.1rem; border-radius: 6px; text-decoration: none; font-weight: 600; }
+.btn:hover { background: #084887; }
+.tag { font-size: 0.8rem; font-weight: 600; color: var(--muted); border: 1px solid var(--card-border); border-radius: 999px; padding: 0.1rem 0.6rem; vertical-align: middle; }
+footer { border-top: 1px solid var(--card-border); color: var(--muted); font-size: 0.9rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

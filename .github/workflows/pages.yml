@@ -1,0 +1,71 @@
+name: Test and publish site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  dotnet:
+    name: .NET tests (domain, SARIF reader)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: projects/appsec-dashboard } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: projects/appsec-dashboard/global.json }
+      # API integration tests need SQL Server; they run locally (see the project README).
+      - run: dotnet test tests/AppSec.Domain.Tests
+      - run: dotnet test tests/AppSec.Application.Tests
+
+  build:
+    name: Build demo + Playwright/axe
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: projects/appsec-dashboard/client } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: projects/appsec-dashboard/client/package-lock.json
+      - run: npm ci
+      - run: npm run build:demo
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env: { CI: 'true' }
+      - name: Keep the Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-report, path: projects/appsec-dashboard/client/e2e-report, retention-days: 14 }
+      - name: Assemble site
+        working-directory: .
+        run: |
+          mkdir -p _site/appsec
+          cp -r site/. _site/
+          cp -r projects/appsec-dashboard/client/dist/client/browser/. _site/appsec/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [dotnet, build]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

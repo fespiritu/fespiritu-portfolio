@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "dotnet-vulnerable-packages",
+          "informationUri": "https://learn.microsoft.com/dotnet/core/tools/dotnet-list-package",
+          "rules": [
+            {
+              "id": "GHSA-5crp-9r3c-p9vr",
+              "shortDescription": {
+                "text": "Vulnerable NuGet package Newtonsoft.Json 12.0.1 (GHSA-5crp-9r3c-p9vr)"
+              },
+              "fullDescription": {
+                "text": "Vulnerable NuGet package Newtonsoft.Json 12.0.1 (GHSA-5crp-9r3c-p9vr)"
+              },
+              "help": {
+                "text": "Upgrade Newtonsoft.Json past the vulnerable range listed in the advisory, rebuild, and rescan. Check transitive references with 'dotnet list package --include-transitive'."
+              },
+              "helpUri": "https://github.com/advisories/GHSA-5crp-9r3c-p9vr",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-1104",
+                  "advisory:GHSA-5crp-9r3c-p9vr"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GHSA-5crp-9r3c-p9vr",
+          "level": "error",
+          "message": {
+            "text": "Newtonsoft.Json 12.0.1 has a known High severity vulnerability: https://github.com/advisories/GHSA-5crp-9r3c-p9vr"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "projects/appsec-dashboard/samples/vulnerable/LegacyPackages/Samples.csproj"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "package": "Newtonsoft.Json",
+            "version": "12.0.1"
+          }
+        }
+      ]
+    }
+  ]
+}
