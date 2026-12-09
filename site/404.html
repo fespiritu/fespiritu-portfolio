@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Page not found · Ferdinand Espiritu</title>
+  <link rel="stylesheet" href="/fespiritu-portfolio/styles.css" />
+  <script>
+    // GitHub Pages serves this one file for every unknown path in the site. A link into one of the
+    // demo apps (for example .../casetrack/applications/123) is a route inside that app, not a
+    // missing page, so load the app's own index.html in place: the URL stays the same and the
+    // app's router opens the right page.
+    (function () {
+      var root = '/fespiritu-portfolio/';
+      var apps = ['casetrack/', 'appsec/'];
+      var path = window.location.pathname;
+      for (var i = 0; i < apps.length; i++) {
+        var base = root + apps[i];
+        if (path.indexOf(base) === 0) {
+          document.documentElement.style.visibility = 'hidden';
+          fetch(base + 'index.html', { cache: 'no-cache' })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+            .then(function (html) { document.open(); document.write(html); document.close(); })
+            .catch(function () { document.documentElement.style.visibility = ''; });
+          return;
+        }
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <h1>Page not found</h1>
+      <p>There is no page at this address. <a href="/fespiritu-portfolio/">Go to the portfolio home page</a>.</p>
+    </div>
+  </main>
+</body>
+</html>
