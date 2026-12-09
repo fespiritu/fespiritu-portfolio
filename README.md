@@ -1,7 +1,7 @@
 # Ferdinand Espiritu: portfolio
 
 Full-stack .NET developer: C# / ASP.NET Core, SQL Server, Angular and TypeScript, with a focus on
-secure, accessible applications. Huntington Beach, CA · [LinkedIn](https://www.linkedin.com/in/ferdinandoespiritu/)
+secure, accessible applications. Huntington Beach, CA · [freddie.espiritu@yahoo.com](mailto:freddie.espiritu@yahoo.com) · [LinkedIn](https://www.linkedin.com/in/ferdinandoespiritu/)
 
 **Portfolio site and live demos: https://fespiritu.github.io/fespiritu-portfolio/**
 
