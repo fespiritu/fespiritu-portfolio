@@ -1,0 +1,122 @@
+<h1>Applications</h1>
+<p class="lede">Benefit applications across all offices, newest first. Search, filter and sort run in a SQL Server stored procedure with an allow-listed sort and server-side paging.</p>
+
+<form #filterForm class="filters card" (submit)="applyFilters($event)" aria-labelledby="filters-heading">
+  <h2 id="filters-heading" class="filters-title">Filter applications</h2>
+  <div class="filter-grid">
+    <div class="field wide">
+      <label for="f-search">Last name or case number</label>
+      <input id="f-search" name="search" type="search" maxlength="50" autocomplete="off" [value]="filter().search ?? ''" aria-describedby="f-search-hint" />
+      <p id="f-search-hint" class="hint">Starts with, for example <span class="mono">Gar</span> or <span class="mono">CT-2026-19</span></p>
+    </div>
+    <div class="field">
+      <label for="f-office">Office</label>
+      <select id="f-office" name="office">
+        <option value="">All offices</option>
+        @for (o of lookups()?.offices ?? []; track o.officeCode) {
+          <option [value]="o.officeCode" [selected]="filter().office === o.officeCode">{{ o.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-program">Program</label>
+      <select id="f-program" name="program">
+        <option value="">All programs</option>
+        @for (p of lookups()?.programs ?? []; track p.programCode) {
+          <option [value]="p.programCode" [selected]="filter().program === p.programCode">{{ p.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-status">Status</label>
+      <select id="f-status" name="status">
+        <option value="">Any status</option>
+        @for (s of lookups()?.statuses ?? []; track s.statusCode) {
+          <option [value]="s.statusCode" [selected]="filter().status === s.statusCode">{{ s.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-from">Submitted from</label>
+      <input id="f-from" name="submittedFrom" type="date" [value]="filter().submittedFrom ?? ''" />
+    </div>
+    <div class="field">
+      <label for="f-to">Submitted to</label>
+      <input id="f-to" name="submittedTo" type="date" [value]="filter().submittedTo ?? ''" />
+    </div>
+    <div class="field check">
+      <input id="f-overdue" name="overdueOnly" type="checkbox" [checked]="!!filter().overdueOnly" aria-describedby="f-overdue-hint" />
+      <div>
+        <label for="f-overdue">Overdue only</label>
+        <p id="f-overdue-hint" class="hint">Open past the program's processing standard</p>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" type="submit">Apply filters</button>
+    <button class="btn btn-secondary" type="button" (click)="resetFilters(filterForm)">Reset</button>
+  </div>
+</form>
+
+<p class="summary" role="status" aria-live="polite">{{ loading() ? 'Loading applications…' : summary() }}</p>
+
+@if (error()) {
+  <div class="alert alert-error" role="alert">{{ error() }}</div>
+}
+
+@if (result(); as r) {
+  @if (r.totalCount === 0) {
+    <div class="empty card">
+      <h2>No applications found</h2>
+      <p>Try a shorter name or case number prefix, a wider date range, or <button type="button" class="link-btn" (click)="resetFilters(filterForm)">clear all filters</button>.</p>
+    </div>
+  } @else {
+    <div class="table-wrap" role="region" aria-labelledby="results-caption" tabindex="0">
+      <table class="data applications">
+        <caption id="results-caption">Applications (select a column heading to sort)</caption>
+        <thead>
+          <tr>
+            @for (c of columns; track c.label) {
+              <th scope="col" [attr.aria-sort]="ariaSort(c.key)" [class.num]="c.numeric">
+                @if (c.key; as key) {
+                  <button type="button" class="sort" (click)="sortBy(key)">
+                    {{ c.label }}
+                    <span class="sort-icon" aria-hidden="true">{{ ariaSort(key) === 'ascending' ? '▲' : ariaSort(key) === 'descending' ? '▼' : '↕' }}</span>
+                  </button>
+                } @else {
+                  {{ c.label }}
+                }
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of r.items; track a.applicationId) {
+            <tr>
+              <td class="nowrap"><a [routerLink]="['/applications', a.applicationId]" class="mono case-link">{{ a.caseNumber }}</a></td>
+              <td>{{ a.applicantName }}</td>
+              <td>{{ a.programName }}</td>
+              <td>{{ a.officeName }}</td>
+              <td><span class="badge st-{{ a.statusCode }}">{{ a.statusName }}</span></td>
+              <td class="nowrap">{{ a.submittedOn | date: 'mediumDate' }}</td>
+              <td class="num">{{ a.daysOpen }}</td>
+              <td class="nowrap">
+                {{ a.dueOn | date: 'mediumDate' }}
+                @if (a.isOverdue) { <span class="overdue"><span aria-hidden="true">⚠ </span>Overdue</span> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (r.totalPages > 1) {
+      <nav class="pager" aria-label="Pagination, applications">
+        <button class="btn btn-secondary" type="button" [disabled]="r.page <= 1" (click)="goToPage(1)" aria-label="First page">« First</button>
+        <button class="btn btn-secondary" type="button" [disabled]="r.page <= 1" (click)="goToPage(r.page - 1)" aria-label="Previous page">‹ Previous</button>
+        <span>Page {{ r.page }} of {{ r.totalPages.toLocaleString('en-US') }}</span>
+        <button class="btn btn-secondary" type="button" [disabled]="r.page >= r.totalPages" (click)="goToPage(r.page + 1)" aria-label="Next page">Next ›</button>
+      </nav>
+    }
+  }
+}

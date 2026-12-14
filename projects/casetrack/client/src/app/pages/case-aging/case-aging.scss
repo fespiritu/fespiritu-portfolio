@@ -1,0 +1,15 @@
+.report-form { margin: 1rem 0; }
+.form-title { margin-top: 0; font-size: 1.1rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem 1rem; align-items: start; }
+.actions { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; align-items: center; }
+.pdf-note { margin: 0; max-width: 40rem; }
+.pdf-status:empty, .result-status:empty { display: none; }
+.pdf-status { margin: 0.75rem 0 0; }
+.result-status { font-weight: 600; margin: 0.5rem 0; }
+.aging { min-width: 72rem; font-size: 0.9rem; }
+.aging thead th { vertical-align: bottom; }
+.row-head { font-weight: 400; min-width: 14rem; }
+.office { display: block; font-weight: 700; }
+.program { display: block; color: var(--c-muted); }
+// Overdue counts: bold and red, and the column header says "overdue" in words.
+.overdue-cell { color: var(--c-danger); font-weight: 700; }

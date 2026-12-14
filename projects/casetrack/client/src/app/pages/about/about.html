@@ -1,0 +1,54 @@
+<h1>About this demo</h1>
+<div class="prose">
+  <p>
+    CaseTrack tracks benefit applications (food, cash, health coverage and energy assistance) from submission to decision,
+    and reports how long cases stay open against each program's processing standard.
+    Every person, case and caseworker in it is synthetic.
+  </p>
+
+  @if (demo) {
+    <p class="alert alert-info">
+      You are viewing the static demo: about 550 applications exported from the real API are answered in your browser, with the same
+      search, status rules and error responses. Changes are kept in memory and reset when you reload.
+    </p>
+  }
+
+  <h2>What runs where</h2>
+  <dl class="stack">
+    <div>
+      <dt>SQL Server</dt>
+      <dd>
+        Schema and about 200,000 synthetic applications created by numbered T-SQL migrations, applied with DbUp.
+        All reads and writes go through stored procedures: paged search with an allow-listed sort, and a status change that checks the
+        allowed transitions, requires a note where needed, and uses a row version for optimistic concurrency, in one transaction.
+      </dd>
+    </div>
+    <div>
+      <dt>Dynamic Data Masking</dt>
+      <dd>Social Security number, date of birth and email are masked for the application's database user, so the full values never reach the API or this page.</dd>
+    </div>
+    <div>
+      <dt>ASP.NET Core API with Dapper</dt>
+      <dd>Minimal API that calls the stored procedures with typed parameters and maps database errors to RFC 7807 problem details (409, 422, 404, 400).</dd>
+    </div>
+    <div>
+      <dt>SSIS</dt>
+      <dd>An Integration Services package loads a CSV file of applications into a staging table; a stored procedure then validates each row, records rejects with a reason, and adds the good ones in one transaction. Re-running the same file is safe.</dd>
+    </div>
+    <div>
+      <dt>SSRS</dt>
+      <dd>The <a routerLink="/reports/case-aging">case aging report</a> is also a Reporting Services report built on the same procedure; the API streams it as a PDF when a report server is configured.</dd>
+    </div>
+    <div>
+      <dt>Angular</dt>
+      <dd>This client: standalone components and signals, built to WCAG 2.1 AA and checked with axe in automated browser tests.</dd>
+    </div>
+  </dl>
+
+  <h2>Accessibility</h2>
+  <p>
+    Skip link, landmarks, focus moved to the page heading after navigation, real labels on every control, sortable table headers that
+    report their state, result counts announced to screen readers, an error summary that takes focus and links to each field,
+    text that never relies on color alone, and visible focus throughout.
+  </p>
+</div>

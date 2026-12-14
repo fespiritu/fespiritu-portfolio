@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AppSec.Api/AppSec.Api.csproj" />
+    <Project Path="src/AppSec.Application/AppSec.Application.csproj" />
+    <Project Path="src/AppSec.Domain/AppSec.Domain.csproj" />
+    <Project Path="src/AppSec.Infrastructure/AppSec.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AppSec.Api.Tests/AppSec.Api.Tests.csproj" />
+    <Project Path="tests/AppSec.Application.Tests/AppSec.Application.Tests.csproj" />
+    <Project Path="tests/AppSec.Domain.Tests/AppSec.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

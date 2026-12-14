@@ -1,0 +1,30 @@
+.back { margin: 0 0 0.75rem; }
+h1 { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+.key { font-size: 1rem; color: var(--c-muted); font-weight: 600; }
+.subtitle { color: var(--c-muted); margin-top: 0; }
+.notice-region:empty { display: none; }
+.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: 1.25rem; align-items: start; }
+@media (max-width: 60rem) { .layout { grid-template-columns: 1fr; } }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem 1.25rem; margin: 0; }
+.facts dt { font-weight: 700; color: var(--c-muted); font-size: 0.9rem; }
+.facts dd { margin: 0.1rem 0 0; }
+.overdue { color: var(--c-danger); font-weight: 700; }
+.prose { max-width: 75ch; white-space: pre-line; }
+.side-col { display: flex; flex-direction: column; gap: 1rem; }
+.side-col h2 { margin-top: 0; }
+.action-list { list-style: none; padding: 0; margin: 0 0 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.action-list .btn, .ticket-btn { width: 100%; justify-content: center; }
+.timeline { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--c-line); }
+.timeline li { padding: 0 0 0.9rem 0.9rem; display: flex; flex-direction: column; gap: 0.1rem; }
+.when { color: var(--c-muted); font-size: 0.85rem; }
+.note { font-size: 0.92rem; }
+.ticket { margin-top: 1.25rem; }
+.ticket pre { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 1rem; white-space: pre-wrap; overflow-x: auto; font-family: var(--mono); font-size: 0.88rem; }
+.ticket-actions, .dialog-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.75rem; }
+dialog { border: none; border-radius: var(--radius); padding: 1.25rem 1.5rem; width: min(36rem, 92vw); box-shadow: 0 10px 40px rgb(0 0 0 / 35%); }
+dialog::backdrop { background: rgb(10 20 35 / 55%); }
+dialog h2 { margin-top: 0; }
+.method { border: 1px solid var(--c-line); border-radius: var(--radius); padding: 0.5rem 0.75rem; margin: 0 0 0.75rem; }
+.method legend { font-weight: 700; padding: 0 0.25rem; }
+.method label { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; min-height: 36px; }
+.method input { width: 1.1rem; height: 1.1rem; }

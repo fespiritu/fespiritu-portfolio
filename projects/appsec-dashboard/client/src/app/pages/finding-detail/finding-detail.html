@@ -1,0 +1,177 @@
+<p class="back"><a routerLink="/findings">← Back to findings</a></p>
+
+@if (error()) {
+  <div class="alert alert-error" role="alert">{{ error() }}</div>
+}
+
+@if (finding(); as f) {
+  <h1>{{ f.summary.title }} <span class="key mono">{{ f.summary.key }}</span></h1>
+  <p class="subtitle">
+    {{ f.summary.application }} · <code>{{ f.location }}</code>
+    @if (f.summary.isRealScan) { · <span class="badge tag-real">Real scan</span> }
+  </p>
+
+  <div role="status" aria-live="polite" class="notice-region">
+    @if (notice()) { <div class="alert alert-success">{{ notice() }}</div> }
+  </div>
+
+  <div class="layout">
+    <div class="main-col">
+      <dl class="facts card">
+        <div><dt>Status</dt><dd><span class="badge status">{{ statusLabel[f.summary.status] }}</span></dd></div>
+        <div><dt>Priority</dt><dd><span class="badge level-{{ f.summary.priority }}">{{ f.summary.priority }}</span> {{ f.summary.priorityScore | number: '1.0-1' }} / 100</dd></div>
+        <div><dt>Severity</dt><dd><span class="badge level-{{ f.summary.severity }}">{{ f.summary.severity }}</span> CVSS {{ f.summary.cvssScore | number: '1.1-1' }}</dd></div>
+        <div><dt>Weakness</dt><dd><a [href]="'https://cwe.mitre.org/data/definitions/' + f.summary.cwe + '.html'" rel="noopener" target="_blank">CWE-{{ f.summary.cwe }}<span class="visually-hidden"> (opens in a new tab)</span></a></dd></div>
+        <div><dt>OWASP 2025</dt><dd>{{ f.summary.owasp2025 }}</dd></div>
+        <div><dt>OWASP 2021</dt><dd>{{ f.summary.owasp2021 }}</dd></div>
+        <div><dt>Assigned team</dt><dd>{{ f.summary.assignedTeam ?? 'Not assigned' }}</dd></div>
+        <div><dt>SLA due</dt><dd [class.overdue]="f.summary.slaBreached">{{ f.summary.slaDueDate | date: 'mediumDate' }}@if (f.summary.slaBreached) { (past due) }</dd></div>
+        <div><dt>First seen</dt><dd>{{ f.summary.firstSeen | date: 'medium' }}</dd></div>
+        <div><dt>Last seen</dt><dd>{{ f.lastSeen | date: 'medium' }}</dd></div>
+        @if (f.ticketId) { <div><dt>Ticket</dt><dd class="mono">{{ f.ticketId }}</dd></div> }
+      </dl>
+
+      <section aria-labelledby="what-heading">
+        <h2 id="what-heading">What is wrong</h2>
+        <p class="prose">{{ f.description }}</p>
+        <h2>How to fix</h2>
+        <p class="prose">{{ f.remediation }}</p>
+      </section>
+
+      <section aria-labelledby="why-heading">
+        <h2 id="why-heading">Why this priority?</h2>
+        <table class="data">
+          <caption class="visually-hidden">Priority score breakdown</caption>
+          <thead><tr><th scope="col">Factor</th><th scope="col">Value</th><th scope="col" class="num">Points</th></tr></thead>
+          <tbody>
+            @for (factor of f.assessment.factors; track factor.name) {
+              <tr><th scope="row">{{ factor.name }}</th><td>{{ factor.detail }}</td><td class="num">{{ factor.points | number: '1.0-1' }}</td></tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">Score</th><td>{{ f.assessment.priority }} priority</td><td class="num"><strong>{{ f.assessment.score | number: '1.0-1' }}</strong></td></tr>
+          </tfoot>
+        </table>
+        @if (f.assessment.floorApplied) {
+          <p class="alert alert-info">Severity floor applied: {{ f.assessment.floorReason }}. The score alone would rank it lower, but it is never below {{ f.assessment.priority }}.</p>
+        }
+      </section>
+
+      <section aria-labelledby="sources-heading">
+        <h2 id="sources-heading">Reported by</h2>
+        <table class="data">
+          <caption class="visually-hidden">Scanners that reported this finding</caption>
+          <thead><tr><th scope="col">Scanner</th><th scope="col">Type</th><th scope="col">Rule</th><th scope="col">Location</th><th scope="col">Last reported</th></tr></thead>
+          <tbody>
+            @for (s of f.sources; track s.scanner) {
+              <tr><td>{{ s.scanner }}</td><td>{{ s.scannerType | uppercase }}</td><td class="mono">{{ s.ruleId }}</td><td class="mono">{{ s.location }}</td><td>{{ s.lastReported | date: 'mediumDate' }}</td></tr>
+            }
+          </tbody>
+        </table>
+        <p class="hint">Fingerprint <code>{{ f.fingerprint }}</code>: the same problem from any scanner merges into this finding.</p>
+      </section>
+    </div>
+
+    <aside class="side-col" aria-labelledby="actions-heading">
+      <section class="card">
+        <h2 id="actions-heading">Triage actions</h2>
+        @if (actions().length) {
+          <ul class="action-list">
+            @for (a of actions(); track a.kind) {
+              <li><button type="button" class="btn" [class.btn-danger]="a.danger" (click)="open(a, $event)">{{ a.label }}</button></li>
+            }
+          </ul>
+        } @else {
+          <p>No further triage actions.</p>
+        }
+        @if (canTicket()) {
+          <button type="button" class="btn btn-secondary ticket-btn" (click)="createTicket()">{{ f.ticketId ? 'Show ticket' : 'Create ticket' }}</button>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="history-heading">
+        <h2 id="history-heading">History</h2>
+        <ol class="timeline">
+          @for (h of f.history; track $index) {
+            <li>
+              <strong>{{ h.from ? statusLabel[h.from] + ' → ' : '' }}{{ statusLabel[h.to] }}</strong>
+              <span class="when">{{ h.at | date: 'medium' }} · {{ h.actor }}</span>
+              <span class="note">{{ h.note }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+    </aside>
+  </div>
+
+  @if (ticket(); as t) {
+    <section class="card ticket" aria-labelledby="ticket-heading">
+      <h2 id="ticket-heading">Ticket {{ t.ticketId }} for {{ t.assignedTeam }}</h2>
+      <p class="hint">Copy this into Azure DevOps or Jira, or download the JSON. Nothing is sent from here.</p>
+      <pre tabindex="0" aria-label="Ticket text in Markdown">{{ t.markdown }}</pre>
+      <div class="ticket-actions">
+        <button type="button" class="btn" (click)="copyTicket()">Copy Markdown</button>
+        <a class="btn btn-secondary" [href]="ticketJsonUrl(t)" [attr.download]="t.ticketId + '.json'">Download JSON</a>
+      </div>
+      <p role="status" aria-live="polite">{{ copyStatus() }}</p>
+    </section>
+  }
+
+  <dialog #dialog aria-labelledby="dialog-title" (close)="onDialogClose()">
+    @if (action(); as a) {
+      <form (submit)="submit($event)" novalidate>
+        <h2 id="dialog-title">{{ a.title }}</h2>
+        <p class="hint">{{ f.summary.key }} · {{ f.summary.title }} in {{ f.summary.application }}</p>
+
+        @if (actionError()) {
+          <div class="alert alert-error" role="alert">{{ actionError() }}</div>
+        }
+
+        @switch (a.kind) {
+          @case ('assign') {
+            <label for="action-team">Team</label>
+            <select id="action-team" name="teamId" required>
+              @for (t of lookups()?.teams ?? []; track t.id) { <option [value]="t.id">{{ t.name }}</option> }
+            </select>
+          }
+          @case ('close') {
+            <fieldset class="method">
+              <legend>How was the fix verified?</legend>
+              <label><input type="radio" name="method" value="Rescan" checked /> Rescan no longer reports it</label>
+              <label><input type="radio" name="method" value="Manual" /> Manual verification</label>
+            </fieldset>
+          }
+        }
+
+        @if (a.kind !== 'assign') {
+          @let required = a.kind === 'falsePositive' || a.kind === 'close' || a.kind === 'reopen';
+          <label for="action-text">
+            {{ a.kind === 'falsePositive' ? 'Justification' : a.kind === 'close' ? 'Verification evidence' : a.kind === 'reopen' ? 'Reason for reopening' : 'Note (optional)' }}
+            @if (required) { <span aria-hidden="true">(required)</span> }
+          </label>
+          <p id="action-text-hint" class="hint">
+            @switch (a.kind) {
+              @case ('falsePositive') { Explain why it is not exploitable, so another analyst can check it. At least {{ minText }} characters. }
+              @case ('close') { Rescan id or date, test, or pull request that proves the fix. At least {{ minText }} characters. }
+              @case ('reopen') { What changed: rescan result, pen test, reviewer disagreement. At least {{ minText }} characters. }
+              @default { Recorded in the audit history. }
+            }
+          </p>
+          <textarea id="action-text" name="text" maxlength="2000"
+            [attr.required]="required ? '' : null"
+            [attr.aria-required]="required"
+            [attr.aria-invalid]="fieldError() ? 'true' : null"
+            [attr.aria-describedby]="fieldError() ? 'action-text-hint action-text-error' : 'action-text-hint'"></textarea>
+          @if (fieldError()) { <p id="action-text-error" class="field-error">{{ fieldError() }}</p> }
+        }
+
+        <div class="dialog-actions">
+          <button class="btn" type="submit" [class.btn-danger]="a.danger" [disabled]="busy()">{{ busy() ? 'Saving…' : a.label }}</button>
+          <button class="btn btn-secondary" type="button" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
+    }
+  </dialog>
+} @else if (!error()) {
+  <p role="status">Loading finding…</p>
+}

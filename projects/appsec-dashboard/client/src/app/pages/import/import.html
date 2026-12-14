@@ -1,0 +1,59 @@
+<h1>Import a scan</h1>
+<p class="lede">
+  Upload a SARIF 2.1.0 file from any scanner (Semgrep, gitleaks, CodeQL, Checkmarx, Snyk, SonarQube, Fortify, Veracode
+  all export it). New problems become findings; known ones merge; closed ones that come back are reopened; and findings
+  in remediation that the same tool no longer reports are <strong>closed as verified by rescan</strong>.
+</p>
+
+<form class="card import-form" (submit)="submit($event)" novalidate>
+  <div class="field">
+    <label for="import-app">Application that was scanned</label>
+    <select #appSelect id="import-app" name="applicationId" required>
+      @for (a of lookups()?.applications ?? []; track a.id) { <option [value]="a.id">{{ a.name }}</option> }
+    </select>
+  </div>
+
+  <fieldset class="field">
+    <legend>Scan results</legend>
+    <label for="sarif-file">SARIF file from your computer</label>
+    <input id="sarif-file" name="file" type="file" accept=".sarif,.json,application/json"
+      aria-describedby="sarif-hint" [attr.aria-invalid]="fileError() ? 'true' : null" />
+    <p id="sarif-hint" class="hint">Up to 10 MB. Or use a real scan of this repository:</p>
+    <label for="bundled">Bundled real scan</label>
+    <select id="bundled" name="bundled" aria-describedby="bundled-hint" (change)="bundledChanged($event, appSelect)">
+      <option value="">None (use the file above)</option>
+      @for (b of bundled; track b.file) { <option [value]="b.file">{{ b.label }}</option> }
+    </select>
+    <p id="bundled-hint" class="hint">These scans come from this repository, so the application switches to Portfolio Repository.</p>
+    @if (fileError()) { <p class="field-error" role="alert">{{ fileError() }}</p> }
+  </fieldset>
+
+  <button class="btn" type="submit" [disabled]="busy()">{{ busy() ? 'Importing…' : 'Import scan' }}</button>
+</form>
+
+<div role="status" aria-live="polite">
+  @if (summary(); as s) {
+    <section class="card result" aria-labelledby="result-heading">
+      <h2 id="result-heading">Import complete: {{ s.tools }}</h2>
+      <table class="data">
+        <caption class="visually-hidden">Import results</caption>
+        <tbody>
+          <tr><th scope="row">Results in the file</th><td class="num">{{ s.resultsRead }}</td></tr>
+          <tr><th scope="row">New findings</th><td class="num">{{ s.created }}</td></tr>
+          <tr><th scope="row">Merged into existing findings</th><td class="num">{{ s.merged }}</td></tr>
+          <tr><th scope="row">Reopened (fixed, then reported again)</th><td class="num">{{ s.reopened }}</td></tr>
+          <tr><th scope="row">Closed as verified by this rescan</th><td class="num">{{ s.verifiedClosed }}</td></tr>
+        </tbody>
+      </table>
+      @if (s.skipped.length) {
+        <h3>Notes</h3>
+        <ul>@for (n of s.skipped; track $index) { <li>{{ n }}</li> }</ul>
+      }
+      <p><a routerLink="/findings" [queryParams]="{ status: 'New' }">Triage the new findings</a></p>
+    </section>
+  }
+</div>
+
+@if (error()) {
+  <div class="alert alert-error" role="alert">{{ error() }}</div>
+}

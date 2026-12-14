@@ -1,0 +1,166 @@
+<p class="back"><a routerLink="/applications">← Back to applications</a></p>
+
+@if (loadError()) {
+  <h1>Application not available</h1>
+  <div class="alert alert-error" role="alert">{{ loadError() }}</div>
+}
+
+@if (app(); as a) {
+  <h1>{{ a.lastName }}, {{ a.firstName }} <span class="case mono">{{ a.caseNumber }}</span></h1>
+  <p class="subtitle">
+    {{ a.programName }} · {{ a.officeName }} ·
+    <span class="badge st-{{ a.statusCode }}">{{ a.statusName }}</span>
+  </p>
+
+  <div class="layout">
+    <div class="main-col">
+      <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Summary</h2>
+        <dl class="facts card">
+          <div><dt>Case number</dt><dd class="mono">{{ a.caseNumber }}</dd></div>
+          <div><dt>Status</dt><dd>{{ a.statusName }}</dd></div>
+          <div><dt>Program</dt><dd>{{ a.programName }} ({{ a.processingDays }}-day standard)</dd></div>
+          <div><dt>Office</dt><dd>{{ a.officeName }}</dd></div>
+          <div><dt>Caseworker</dt><dd>{{ a.caseworkerName ?? 'Not assigned' }}</dd></div>
+          <div><dt>Submitted</dt><dd>{{ a.submittedOn | date: 'mediumDate' }}</dd></div>
+          <div>
+            <dt>Due</dt>
+            <dd>
+              {{ a.dueOn | date: 'mediumDate' }}
+              @if (isOverdue(a)) { <span class="overdue"><span aria-hidden="true">⚠ </span>Overdue</span> }
+            </dd>
+          </div>
+          <div><dt>Decided</dt><dd>{{ a.decidedOn ? (a.decidedOn | date: 'mediumDate') : 'Not yet decided' }}</dd></div>
+          <div>
+            <dt>Social Security number</dt>
+            <dd>
+              <span class="mono">{{ a.ssn }}</span>
+              <span class="visually-hidden"> (masked: only the last four digits are shown. SQL Server Dynamic Data Masking hides the rest from this application's database user.)</span>
+              <span class="masked-tag" aria-hidden="true">masked</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Date of birth</dt>
+            <dd>
+              @if (isMaskedDate(a.dateOfBirth)) {
+                <span>Hidden</span>
+                <span class="visually-hidden"> (masked by SQL Server Dynamic Data Masking)</span>
+                <span class="masked-tag" aria-hidden="true">masked</span>
+              } @else {
+                {{ a.dateOfBirth | date: 'mediumDate' }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <span class="mono">{{ a.email ?? 'None given' }}</span>
+              @if (a.email) {
+                <span class="visually-hidden"> (masked by SQL Server Dynamic Data Masking)</span>
+                <span class="masked-tag" aria-hidden="true">masked</span>
+              }
+            </dd>
+          </div>
+          <div><dt>ZIP code</dt><dd>{{ a.zipCode }}</dd></div>
+          <div><dt>Household size</dt><dd>{{ a.householdSize }}</dd></div>
+          <div><dt>Monthly income</dt><dd>{{ a.monthlyIncome | currency: 'USD' }}</dd></div>
+        </dl>
+        <p class="hint">Personal data marked “masked” arrives masked from the database (Dynamic Data Masking); the full values never reach the API or this page.</p>
+      </section>
+
+      <section aria-labelledby="history-heading">
+        <h2 id="history-heading">Status history</h2>
+        <div class="table-wrap" role="region" aria-labelledby="history-caption" tabindex="0">
+          <table class="data">
+            <caption id="history-caption">Status changes, oldest first</caption>
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">When</th><th scope="col">Change</th><th scope="col">By</th><th scope="col">Note</th></tr>
+            </thead>
+            <tbody>
+              @for (h of a.history; track $index) {
+                <tr>
+                  <td class="num">{{ $index + 1 }}</td>
+                  <td class="nowrap">{{ h.changedAt | date: 'medium' }}</td>
+                  <td>@if (h.fromStatus) { {{ statusName(h.fromStatus) }} <span aria-hidden="true">→</span><span class="visually-hidden"> to</span> } {{ statusName(h.toStatus) }}</td>
+                  <td>{{ h.changedBy }}</td>
+                  <td>{{ h.note ?? '–' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="side-col card" aria-labelledby="change-heading">
+      <h2 id="change-heading" tabindex="-1">Change status</h2>
+
+      <div role="status" aria-live="polite" class="notice-region">
+        @if (notice()) { <p class="alert alert-success">{{ notice() }}</p> }
+      </div>
+
+      @if (errors().length) {
+        <div #summary class="error-summary" role="alert" tabindex="-1" aria-labelledby="error-summary-title">
+          <h3 id="error-summary-title">There is a problem</h3>
+          <ul>
+            @for (e of errors(); track $index) {
+              <li>
+                @if (e.fieldId) {
+                  <a [href]="'#' + e.fieldId" (click)="focusField($event, e.fieldId)">{{ e.message }}</a>
+                } @else {
+                  {{ e.message }}
+                }
+              </li>
+            }
+          </ul>
+          @if (stale()) {
+            <button type="button" class="btn reload" (click)="reload()">Reload application</button>
+          }
+        </div>
+      }
+
+      @if (a.nextStatuses.length) {
+        <form #form (submit)="submit($event)" novalidate>
+          <fieldset class="statuses" id="new-status" tabindex="-1"
+            [attr.aria-describedby]="statusError() ? 'new-status-error' : null"
+            [attr.aria-invalid]="statusError() ? 'true' : null">
+            <legend>New status</legend>
+            @if (statusError()) { <p id="new-status-error" class="field-error"><span class="visually-hidden">Error: </span>{{ statusError() }}</p> }
+            @for (s of a.nextStatuses; track s.statusCode) {
+              <div class="radio">
+                <input type="radio" name="toStatus" [id]="'to-' + s.statusCode" [value]="s.statusCode" (change)="choose(s.statusCode)" />
+                <label [for]="'to-' + s.statusCode">{{ s.name }}@if (s.requiresNote) { <span class="req"> (note required)</span> }</label>
+              </div>
+            }
+          </fieldset>
+
+          <label for="note">Note @if (noteRequired()) { <span>(required)</span> } @else { <span class="optional">(optional for this change)</span> }</label>
+          <p id="note-hint" class="hint">
+            Explain the reason; it is saved in the history.
+            @if (needNote().length) { Required for {{ needNote().join(', ') }}: at least {{ minNote }} characters. }
+          </p>
+          @if (noteError()) { <p id="note-error" class="field-error"><span class="visually-hidden">Error: </span>{{ noteError() }}</p> }
+          <textarea id="note" name="note" maxlength="500" rows="4"
+            [attr.aria-required]="noteRequired() ? 'true' : null"
+            [attr.aria-invalid]="noteError() ? 'true' : null"
+            [attr.aria-describedby]="noteError() ? 'note-hint note-error' : 'note-hint'"></textarea>
+
+          <button class="btn submit" type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Change status' }}</button>
+          <p class="hint">Recorded as “Demo caseworker”.</p>
+        </form>
+      } @else {
+        <p>{{ a.statusName }} is a final status: no further changes are allowed.</p>
+      }
+
+      @if (demo) {
+        <details class="demo-tools">
+          <summary>Demo: try the concurrency check</summary>
+          <p class="hint">Every save sends the row version it read. If someone else saved first, SQL Server rejects the change (HTTP 409) and nothing is overwritten.</p>
+          <button type="button" class="btn btn-secondary" (click)="simulateOtherEdit()">Simulate another caseworker saving</button>
+        </details>
+      }
+    </section>
+  </div>
+} @else if (!loadError()) {
+  <p role="status">Loading application…</p>
+}

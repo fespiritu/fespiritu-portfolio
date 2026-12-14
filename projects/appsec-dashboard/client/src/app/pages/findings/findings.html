@@ -1,0 +1,138 @@
+<h1>Findings</h1>
+<p class="lede">Every finding from every scanner, de-duplicated. Default view: open findings, highest priority first.</p>
+
+<form class="filters card" (submit)="applyFilters($event)" aria-labelledby="filters-heading">
+  <h2 id="filters-heading" class="filters-title">Filter findings</h2>
+  <div class="filter-grid">
+    <div class="field wide">
+      <label for="f-search">Search</label>
+      <input id="f-search" name="search" type="search" maxlength="100" [value]="filter().search ?? ''" aria-describedby="f-search-hint" />
+      <p id="f-search-hint" class="hint">Title, file path or rule id</p>
+    </div>
+    <div class="field">
+      <label for="f-app">Application</label>
+      <select id="f-app" name="applicationId">
+        <option value="">All applications</option>
+        @for (a of lookups()?.applications ?? []; track a.id) {
+          <option [value]="a.id" [selected]="filter().applicationId === a.id">{{ a.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-scanner">Scanner</label>
+      <select id="f-scanner" name="scannerId">
+        <option value="">All scanners</option>
+        @for (s of lookups()?.scanners ?? []; track s.id) {
+          <option [value]="s.id" [selected]="filter().scannerId === s.id">{{ s.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-priority">Priority</label>
+      <select id="f-priority" name="priority">
+        <option value="">Any priority</option>
+        @for (l of levels; track l) { <option [value]="l" [selected]="filter().priority === l">{{ l }}</option> }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-severity">Severity</label>
+      <select id="f-severity" name="severity">
+        <option value="">Any severity</option>
+        @for (l of levels; track l) { <option [value]="l" [selected]="filter().severity === l">{{ l }}</option> }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-status">Status</label>
+      <select id="f-status" name="status">
+        <option value="">Any status</option>
+        @for (s of statuses; track s) { <option [value]="s" [selected]="filter().status === s">{{ statusLabel[s] }}</option> }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-owasp">OWASP category</label>
+      <select id="f-owasp" name="owasp">
+        <option value="">Any category</option>
+        <optgroup label="OWASP Top 10:2025">
+          @for (o of lookups()?.owasp2025 ?? []; track o) { <option [value]="o" [selected]="filter().owasp === o">{{ o }}</option> }
+        </optgroup>
+        <optgroup label="OWASP Top 10:2021">
+          @for (o of lookups()?.owasp2021 ?? []; track o) { <option [value]="o" [selected]="filter().owasp === o">{{ o }}</option> }
+        </optgroup>
+      </select>
+    </div>
+    <div class="field check">
+      <input id="f-open" name="openOnly" type="checkbox" [checked]="filter().openOnly" />
+      <label for="f-open">Open findings only</label>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" type="submit">Apply filters</button>
+    <button class="btn btn-secondary" type="button" (click)="resetFilters()">Reset</button>
+  </div>
+</form>
+
+<p class="summary" role="status" aria-live="polite">{{ loading() ? 'Loading findings…' : summary() }}</p>
+
+@if (error()) {
+  <div class="alert alert-error" role="alert">{{ error() }}</div>
+}
+
+@if (result(); as r) {
+  <div class="table-wrap" role="region" aria-labelledby="results-caption" tabindex="0">
+    <table class="data findings">
+      <caption id="results-caption">Findings (select a column heading to sort)</caption>
+      <thead>
+        <tr>
+          @for (c of columns; track c.label) {
+            <th scope="col" [attr.aria-sort]="ariaSort(c.key)" [class.num]="c.numeric">
+              @if (c.key; as key) {
+                <button type="button" class="sort" (click)="sortBy(key)">
+                  {{ c.label }}
+                  <span class="sort-icon" aria-hidden="true">{{ ariaSort(key) === 'ascending' ? '▲' : ariaSort(key) === 'descending' ? '▼' : '↕' }}</span>
+                </button>
+              } @else {
+                {{ c.label }}
+              }
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of r.items; track f.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/findings', f.id]" class="title-link">{{ f.title }}</a>
+              <div class="meta">
+                <span class="mono">{{ f.key }}</span> · CWE-{{ f.cwe }} · {{ f.scanner }}
+                @if (f.scannerCount > 1) { <span>+{{ f.scannerCount - 1 }} more</span> }
+                @if (f.isRealScan) { <span class="badge tag-real">Real scan</span> }
+              </div>
+            </td>
+            <td>{{ f.application }}</td>
+            <td><span class="badge level-{{ f.severity }}">{{ f.severity }}</span></td>
+            <td class="num">{{ f.cvssScore | number: '1.1-1' }}</td>
+            <td class="nowrap">
+              <span class="badge level-{{ f.priority }}">{{ f.priority }}</span>
+              <span class="score">{{ f.priorityScore | number: '1.0-1' }}</span>
+              @if (f.floorApplied) { <span class="floor">floor applied</span> }
+            </td>
+            <td>
+              <span class="badge status">{{ statusLabel[f.status] }}</span>
+              @if (f.slaBreached) { <div class="sla">Past SLA ({{ f.slaDueDate | date: 'mediumDate' }})</div> }
+            </td>
+            <td>{{ f.assignedTeam ?? '–' }}</td>
+            <td class="nowrap">{{ f.firstSeen | date: 'mediumDate' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (r.totalPages > 1) {
+    <nav class="pager" aria-label="Findings pages">
+      <button class="btn btn-secondary" type="button" [disabled]="r.page <= 1" (click)="goToPage(r.page - 1)">Previous page</button>
+      <span>Page {{ r.page }} of {{ r.totalPages }}</span>
+      <button class="btn btn-secondary" type="button" [disabled]="r.page >= r.totalPages" (click)="goToPage(r.page + 1)">Next page</button>
+    </nav>
+  }
+}

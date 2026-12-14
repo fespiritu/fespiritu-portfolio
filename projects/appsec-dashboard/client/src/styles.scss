@@ -1,0 +1,140 @@
+// Design tokens. Every text/background pair below is at least 4.5:1 (WCAG 2.1 AA 1.4.3);
+// non-text UI (input borders, focus ring) is at least 3:1 (1.4.11).
+// Color is never the only signal: badges always carry their text label.
+:root {
+  --c-bg: #ffffff;
+  --c-surface: #f5f7fa;
+  --c-text: #1b1f24;
+  --c-muted: #4a5361;
+  --c-border: #767f8c;
+  --c-line: #d5dae1;
+  --c-primary: #0b5cad;
+  --c-primary-dark: #08457f;
+  --c-focus: #0b5cad;
+  --c-danger: #a4161a;
+  --c-success: #1e6b34;
+  --c-warn-bg: #fff4d6;
+  --c-warn-text: #5c4300;
+
+  --level-critical-bg: #8a1c1c; --level-critical-fg: #ffffff;
+  --level-high-bg: #a63a07;     --level-high-fg: #ffffff;
+  --level-medium-bg: #fbe7a1;   --level-medium-fg: #4d3800;
+  --level-low-bg: #e3eefb;      --level-low-fg: #1d4a7a;
+  --level-none-bg: #eceff3;     --level-none-fg: #3d4450;
+
+  --radius: 6px;
+  --space: 1rem;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--c-text);
+  background: var(--c-bg);
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5rem; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.3rem; margin-top: 1.5rem; }
+h3 { font-size: 1.1rem; }
+
+a { color: var(--c-primary); }
+a:hover { color: var(--c-primary-dark); }
+
+code, .mono { font-family: var(--mono); font-size: 0.92em; }
+
+// One focus style everywhere, visible on every background we use (2.4.7).
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--c-primary);
+  border-radius: var(--radius);
+  background: var(--c-primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { background: var(--c-primary-dark); border-color: var(--c-primary-dark); color: #fff; }
+.btn-secondary { background: #fff; color: var(--c-primary); }
+.btn-secondary:hover { background: var(--c-surface); color: var(--c-primary-dark); }
+.btn-danger { background: var(--c-danger); border-color: var(--c-danger); }
+.btn:disabled { cursor: not-allowed; background: var(--c-surface); color: var(--c-muted); border-color: var(--c-border); }
+
+label { font-weight: 600; display: block; margin-bottom: 0.25rem; }
+.hint { color: var(--c-muted); font-size: 0.9rem; margin: 0.15rem 0 0.35rem; }
+
+input[type='text'], input[type='search'], input[type='file'], select, textarea {
+  font: inherit;
+  color: var(--c-text);
+  background: #fff;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.6rem;
+  min-height: 44px;
+  width: 100%;
+}
+textarea { min-height: 6rem; resize: vertical; }
+[aria-invalid='true'] { border: 2px solid var(--c-danger); }
+.field-error { color: var(--c-danger); font-weight: 600; margin: 0.25rem 0 0; }
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.level-Critical { background: var(--level-critical-bg); color: var(--level-critical-fg); }
+.level-High { background: var(--level-high-bg); color: var(--level-high-fg); }
+.level-Medium { background: var(--level-medium-bg); color: var(--level-medium-fg); }
+.level-Low { background: var(--level-low-bg); color: var(--level-low-fg); }
+.level-None { background: var(--level-none-bg); color: var(--level-none-fg); }
+.status { background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-border); font-weight: 600; }
+.tag-real { background: #e6f2ea; color: var(--c-success); border: 1px solid var(--c-success); }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  padding: var(--space);
+}
+
+.alert { padding: 0.75rem 1rem; border-radius: var(--radius); margin: 0.75rem 0; border-left: 6px solid; }
+.alert-error { background: #fdecec; color: #6e0f12; border-color: var(--c-danger); }
+.alert-success { background: #e6f2ea; color: #14451f; border-color: var(--c-success); }
+.alert-info { background: var(--c-warn-bg); color: var(--c-warn-text); border-color: #8a6500; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+table.data caption { text-align: left; font-weight: 700; padding: 0.5rem 0; }
+table.data th, table.data td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+table.data thead th { background: var(--c-surface); border-bottom: 2px solid var(--c-border); }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

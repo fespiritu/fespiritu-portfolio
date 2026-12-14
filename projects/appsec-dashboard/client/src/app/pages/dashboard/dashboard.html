@@ -1,0 +1,99 @@
+<h1>Security findings dashboard</h1>
+<p class="lede">
+  How much risk is open, where it is, and how fast it gets fixed. Priority is contextual: it adds internet exposure,
+  sensitive data and exploit availability to the scanner's CVSS score.
+  <a routerLink="/risk-model">How priority is calculated</a>.
+</p>
+
+@if (error()) {
+  <div class="alert alert-error" role="alert">{{ error() }}</div>
+}
+
+@if (metrics(); as m) {
+  <section aria-labelledby="kpi-heading">
+    <h2 id="kpi-heading" class="visually-hidden">Headline numbers</h2>
+    <ul class="kpis">
+      <li class="kpi">
+        <span class="kpi-value">{{ m.totalFindings }}</span>
+        <span class="kpi-label">Total findings</span>
+      </li>
+      <li class="kpi kpi-critical">
+        <span class="kpi-value">{{ m.criticalFindings }}</span>
+        <span class="kpi-label">Critical priority, open</span>
+        <a routerLink="/findings" [queryParams]="{ priority: 'Critical', openOnly: true }">View critical findings</a>
+      </li>
+      <li class="kpi">
+        <span class="kpi-value">{{ m.openFindings }}</span>
+        <span class="kpi-label">Open findings</span>
+        <a routerLink="/findings" [queryParams]="{ openOnly: true }">View open findings</a>
+      </li>
+      <li class="kpi" [class.kpi-warn]="m.slaBreaches > 0">
+        <span class="kpi-value">{{ m.slaBreaches }}</span>
+        <span class="kpi-label">Past remediation SLA</span>
+      </li>
+      <li class="kpi">
+        <span class="kpi-value">
+          @if (m.meanTimeToRemediateDays !== null) { {{ m.meanTimeToRemediateDays | number: '1.1-1' }} <small>days</small> } @else { – }
+        </span>
+        <span class="kpi-label">Mean time to remediate ({{ m.closedLast90Days }} closed, last 90 days)</span>
+      </li>
+      <li class="kpi">
+        <span class="kpi-value">{{ m.falsePositives }}</span>
+        <span class="kpi-label">False positives removed</span>
+      </li>
+    </ul>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <app-bar-table caption="Open findings by priority" labelHeader="Priority" [rows]="m.byPriority" [levelBadges]="true" />
+    </section>
+    <section class="card">
+      <app-bar-table caption="All findings by scanner severity" labelHeader="Severity" [rows]="m.bySeverity" [levelBadges]="true" />
+    </section>
+
+    <section class="card">
+      <fieldset class="edition">
+        <legend>OWASP Top 10 edition</legend>
+        <label><input type="radio" name="edition" value="2025" [checked]="owaspEdition() === '2025'" (change)="owaspEdition.set('2025')" /> 2025</label>
+        <label><input type="radio" name="edition" value="2021" [checked]="owaspEdition() === '2021'" (change)="owaspEdition.set('2021')" /> 2021</label>
+      </fieldset>
+      <app-bar-table
+        [caption]="'True positives by OWASP Top 10:' + owaspEdition() + ' category'"
+        labelHeader="OWASP category"
+        [rows]="owaspEdition() === '2025' ? m.byOwasp2025 : m.byOwasp2021" />
+    </section>
+
+    <section class="card">
+      <app-bar-table caption="Age of open findings" labelHeader="Open for" [rows]="m.openAging" />
+    </section>
+
+    <section class="card">
+      <app-bar-table caption="All findings by triage status" labelHeader="Status" [rows]="statusRows()" />
+    </section>
+
+    <section class="card">
+      <table class="data">
+        <caption>Mean time to remediate by severity (last 90 days)</caption>
+        <thead>
+          <tr><th scope="col">Severity</th><th scope="col" class="num">Closed</th><th scope="col" class="num">Mean days</th></tr>
+        </thead>
+        <tbody>
+          @for (r of m.mttrBySeverity; track r.severity) {
+            <tr>
+              <th scope="row"><span class="badge level-{{ r.severity }}">{{ r.severity }}</span></th>
+              <td class="num">{{ r.closedCount }}</td>
+              <td class="num">{{ r.meanDays === null ? '–' : (r.meanDays | number: '1.1-1') }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3">Nothing closed in the last 90 days.</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <p class="as-of">Figures as of {{ m.asOf | date: 'medium' }}. Source: <code>dbo.usp_Dashboard_Metrics</code>.</p>
+} @else if (!error()) {
+  <p role="status">Loading dashboard…</p>
+}
