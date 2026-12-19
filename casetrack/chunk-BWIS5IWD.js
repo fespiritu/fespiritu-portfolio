@@ -1,0 +1,1 @@
+var t=["SubmittedOn","CaseNumber","Applicant","Program","Office","Status","DaysOpen"];function r(e){return`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,"0")}-${String(e.getDate()).padStart(2,"0")}`}export{t as a,r as b};

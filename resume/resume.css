@@ -1,0 +1,86 @@
+/* Résumé page, styled to match the Word résumé (Times New Roman headings, navy #002060, Calibri body).
+   Contrast: navy on white 15.4:1, white on navy 15.4:1, navy on #e7e6e6 12.4:1, link blue on white 7.1:1. */
+.resume-page {
+  --navy: #002060;
+  --band: #e7e6e6;
+  --serif: "Times New Roman", Times, "Liberation Serif", serif;
+  --sans: Calibri, Carlito, "Segoe UI", system-ui, sans-serif;
+}
+
+.site-bar { background: var(--navy); padding: 0.75rem 0; }
+.site-bar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; max-width: 8.5in; }
+.site-bar a:not(.btn) { color: #fff; }
+.site-bar a:focus-visible { outline-color: var(--focus-on-dark); }
+.site-bar .btn { background: #fff; color: var(--navy); }
+.site-bar .btn:hover { background: var(--band); }
+.site-bar .downloads { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* The "page": Letter width with Word's 0.5in margins */
+.resume { max-width: 8.5in; padding: 0.5in; font-family: var(--sans); font-size: 11pt; line-height: 1.3; color: #000; }
+.resume-page main { padding: 1rem 0 2rem; }
+
+/* Letterhead */
+.resume-head { text-align: center; }
+.resume-head h1 { font-family: var(--serif); font-size: 30pt; font-weight: 700; text-transform: uppercase; line-height: 1.05; margin: 0; letter-spacing: 0.01em; }
+.resume-head .contact, .resume-head .citizenship { font-family: var(--serif); font-size: 12pt; margin: 0; }
+.resume-head .contact { margin-top: 0.1rem; }
+.headline-band { background: var(--navy); color: #fff; font-family: var(--serif); font-weight: 700; font-size: 14pt; padding: 0.15rem 0.5rem; margin-top: 0.15rem; }
+.resume .headline-band p { margin: 0; line-height: 1.3; }
+.headline-band p:first-child { text-transform: uppercase; }
+.updated { font-family: var(--sans); font-size: 10pt; color: var(--muted); margin: 0.4rem 0 0; }
+
+/* Section headings: centered navy capitals between two navy rules */
+.resume h2 { font-family: var(--serif); font-size: 14pt; font-weight: 700; color: var(--navy); text-align: center; text-transform: uppercase;
+  border-top: 2px solid var(--navy); border-bottom: 2px solid var(--navy); padding: 0.05rem 0; margin: 1.1rem 0 0.9rem; letter-spacing: 0; }
+.resume p { margin: 0 0 0.6rem; }
+
+/* Jobs: gray band, title left, dates right, company underneath */
+.job { background: var(--band); color: var(--navy); font-family: var(--serif); padding: 0.1rem 0.35rem; margin: 0.9rem 0 0.4rem; break-inside: avoid; }
+.job-line { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.job-line h3 { flex: 1; }
+.job h3 { font-family: var(--serif); font-size: 11pt; font-weight: 700; margin: 0; }
+.resume .job .when { font-weight: 700; text-transform: uppercase; margin: 0; white-space: nowrap; }
+.resume .job .org { margin: 0; }
+.resume h3:not(.job h3) { font-family: var(--sans); font-size: 11pt; font-weight: 700; margin: 0 0 0.5rem; }
+
+.resume ul { font-size: 10pt; padding-left: 0.75in; margin: 0.3rem 0 0.6rem; }
+.resume li { margin: 0.1rem 0; padding-left: 0.1in; }
+
+/* Technical skills: bold label on its own line, values below */
+.skill-list { margin: 0; }
+.skill-list div { margin: 0 0 0.15rem; }
+.skill-list dt { font-weight: 700; }
+.skill-list dt::after { content: ":"; }
+.skill-list dd { margin: 0; }
+
+/* Skills at a glance: web only */
+.skills-glance table { border-collapse: collapse; width: 100%; font-size: 11pt; }
+.skills-glance th, .skills-glance td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #c9c9c9; vertical-align: top; }
+.skills-glance thead th { background: var(--band); color: var(--navy); font-family: var(--serif); border-bottom: 2px solid var(--navy); }
+.skills-glance tbody th { font-weight: 700; }
+.skills-glance td { white-space: nowrap; }
+.skills-glance details { font-weight: 400; margin-top: 0.25rem; }
+.skills-glance summary { cursor: pointer; color: var(--link); text-decoration: underline; width: fit-content; }
+.skills-glance summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.skills-glance details p { margin: 0.35rem 0 0.15rem; max-width: 40rem; }
+
+@media (max-width: 40rem) {
+  .resume { padding: 1rem 0.9rem; }
+  .resume-head h1 { font-size: 22pt; }
+  .headline-band { font-size: 12pt; }
+  .resume ul { padding-left: 1.2rem; }
+  .skills-glance td { white-space: normal; }
+  .job-line { flex-wrap: wrap; }
+}
+
+/* Print / PDF: margins match Word; Chromium adds the footer (name + Page X of Y). */
+@page { size: Letter; margin: 0.5in 0.5in 0.65in; }
+@media print {
+  .screen-only, .skip-link { display: none !important; }
+  .resume-page main { padding: 0; }
+  .resume { padding: 0; max-width: none; }
+  .resume a { color: #0563c1; }
+  .job, .headline-band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .resume h2, .job, .resume h3 { break-after: avoid; }
+  .resume li { break-inside: avoid; }
+}

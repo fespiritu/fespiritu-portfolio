@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "npm-audit",
+          "informationUri": "https://docs.npmjs.com/cli/commands/npm-audit",
+          "rules": [
+            {
+              "id": "GHSA-35jh-r3h4-6jhm",
+              "shortDescription": {
+                "text": "lodash 4.17.15: Command Injection"
+              },
+              "fullDescription": {
+                "text": "lodash 4.17.15: Command Injection"
+              },
+              "help": {
+                "text": "Upgrade lodash out of the affected range (<4.17.21). A fix is available through npm."
+              },
+              "helpUri": "https://github.com/advisories/GHSA-35jh-r3h4-6jhm",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-1104",
+                  "advisory:GHSA-35jh-r3h4-6jhm",
+                  "advisory CWE 77",
+                  "advisory CWE 94"
+                ],
+                "security-severity": "7.2"
+              }
+            },
+            {
+              "id": "GHSA-p6mc-m468-83gw",
+              "shortDescription": {
+                "text": "lodash 4.17.15: Prototype Pollution"
+              },
+              "fullDescription": {
+                "text": "lodash 4.17.15: Prototype Pollution"
+              },
+              "help": {
+                "text": "Upgrade lodash out of the affected range (>=3.7.0 <4.17.19). A fix is available through npm."
+              },
+              "helpUri": "https://github.com/advisories/GHSA-p6mc-m468-83gw",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-1104",
+                  "advisory:GHSA-p6mc-m468-83gw",
+                  "advisory CWE 770",
+                  "advisory CWE 1321"
+                ],
+                "security-severity": "7.4"
+              }
+            },
+            {
+              "id": "GHSA-29mw-wpgm-hmr9",
+              "shortDescription": {
+                "text": "lodash 4.17.15: Regular Expression Denial of Service (ReDoS)"
+              },
+              "fullDescription": {
+                "text": "lodash 4.17.15: Regular Expression Denial of Service (ReDoS)"
+              },
+              "help": {
+                "text": "Upgrade lodash out of the affected range (>=4.0.0 <4.17.21). A fix is available through npm."
+              },
+              "helpUri": "https://github.com/advisories/GHSA-29mw-wpgm-hmr9",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-1104",
+                  "advisory:GHSA-29mw-wpgm-hmr9",
+                  "advisory CWE 400",
+                  "advisory CWE 1333"
+                ],
+                "security-severity": "5.3"
+              }
+            },
+            {
+              "id": "GHSA-r5fr-rjxr-66jc",
+              "shortDescription": {
+                "text": "lodash 4.17.15: lodash vulnerable to Code Injection via `_.template` imports key names"
+              },
+              "fullDescription": {
+                "text": "lodash 4.17.15: lodash vulnerable to Code Injection via `_.template` imports key names"
+              },
+              "help": {
+                "text": "Upgrade lodash out of the affected range (>=4.0.0 <=4.17.23). A fix is available through npm."
+              },
+              "helpUri": "https://github.com/advisories/GHSA-r5fr-rjxr-66jc",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-1104",
+                  "advisory:GHSA-r5fr-rjxr-66jc",
+                  "advisory CWE 94"
+                ],
+                "security-severity": "8.1"
+              }
+            },
+            {
+              "id": "GHSA-xxjr-mmjv-4gpg",
+              "shortDescription": {
+                "text": "lodash 4.17.15: Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions"
+              },
+              "fullDescription": {
+                "text": "lodash 4.17.15: Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions"
+              },
+              "help": {
+                "text": "Upgrade lodash out of the affected range (>=4.0.0 <=4.17.22). A fix is available through npm."
+              },
+              "helpUri": "https://github.com/advisories/GHSA-xxjr-mmjv-4gpg",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-1104",
+                  "advisory:GHSA-xxjr-mmjv-4gpg",
+                  "advisory CWE 1321"
+                ],
+                "security-severity": "6.5"
+              }
+            },
+            {
+              "id": "GHSA-xvch-5gv4-984h",
+              "shortDescription": {
+                "text": "minimist 1.2.5: Prototype Pollution"
+              },
+              "fullDescription": {
+                "text": "minimist 1.2.5: Prototype Pollution"
+              },
+              "help": {
+                "text": "Upgrade minimist out of the affected range (>=1.0.0 <1.2.6). A fix is available through npm."
+              },
+              "helpUri": "https://github.com/advisories/GHSA-xvch-5gv4-984h",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-1104",
+                  "advisory:GHSA-xvch-5gv4-984h",
+                  "advisory CWE 1321"
+                ],
+                "security-severity": "9.8"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GHSA-35jh-r3h4-6jhm",
+          "level": "error",
+          "message": {
+            "text": "lodash: Command Injection in lodash (https://github.com/advisories/GHSA-35jh-r3h4-6jhm)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "projects/appsec-dashboard/samples/vulnerable/legacy-web/package-lock.json"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "package": "lodash",
+            "version": "4.17.15"
+          }
+        },
+        {
+          "ruleId": "GHSA-p6mc-m468-83gw",
+          "level": "error",
+          "message": {
+            "text": "lodash: Prototype Pollution in lodash (https://github.com/advisories/GHSA-p6mc-m468-83gw)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "projects/appsec-dashboard/samples/vulnerable/legacy-web/package-lock.json"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "package": "lodash",
+            "version": "4.17.15"
+          }
+        },
+        {
+          "ruleId": "GHSA-29mw-wpgm-hmr9",
+          "level": "warning",
+          "message": {
+            "text": "lodash: Regular Expression Denial of Service (ReDoS) in lodash (https://github.com/advisories/GHSA-29mw-wpgm-hmr9)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "projects/appsec-dashboard/samples/vulnerable/legacy-web/package-lock.json"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "package": "lodash",
+            "version": "4.17.15"
+          }
+        },
+        {
+          "ruleId": "GHSA-r5fr-rjxr-66jc",
+          "level": "error",
+          "message": {
+            "text": "lodash: lodash vulnerable to Code Injection via `_.template` imports key names (https://github.com/advisories/GHSA-r5fr-rjxr-66jc)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "projects/appsec-dashboard/samples/vulnerable/legacy-web/package-lock.json"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "package": "lodash",
+            "version": "4.17.15"
+          }
+        },
+        {
+          "ruleId": "GHSA-xxjr-mmjv-4gpg",
+          "level": "warning",
+          "message": {
+            "text": "lodash: Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions (https://github.com/advisories/GHSA-xxjr-mmjv-4gpg)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "projects/appsec-dashboard/samples/vulnerable/legacy-web/package-lock.json"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "package": "lodash",
+            "version": "4.17.15"
+          }
+        },
+        {
+          "ruleId": "GHSA-xvch-5gv4-984h",
+          "level": "error",
+          "message": {
+            "text": "minimist: Prototype Pollution in minimist (https://github.com/advisories/GHSA-xvch-5gv4-984h)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "projects/appsec-dashboard/samples/vulnerable/legacy-web/package-lock.json"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "package": "minimist",
+            "version": "1.2.5"
+          }
+        }
+      ]
+    }
+  ]
+}
