@@ -1,0 +1,1 @@
+var e={New:"New",Validated:"Validated",FalsePositive:"False positive",Assigned:"Assigned",RemediationInProgress:"Remediation in progress",Closed:"Closed"},t=["Critical","High","Medium","Low"],i=Object.keys(e);export{e as a,t as b,i as c};
